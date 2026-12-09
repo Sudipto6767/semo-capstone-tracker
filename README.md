@@ -1,37 +1,34 @@
 # SEMO Capstone Project Tracker
 
-## Team Members
+## Implemented
 
-- Sudipto Debnath
+- Search projects by keyword (title, abstract, and technologies), semester, faculty advisor, and technology. Filters work without a keyword.
+- Non-faculty search and project details exclude confidential and archived projects. Signed-in faculty can view them.
+- Faculty can add projects; required fields, duplicates, and semester values are validated. Project details include the saved record information.
+- Faculty sessions expire after 30 minutes of inactivity.
 
-## Project Abstract
+**Not implemented:** editing projects, archiving projects, and CSV export.
 
-The SEMO Capstone Project Tracker is a web-based application designed to help students and faculty organize and explore capstone projects from previous semesters. The system will allow users to search and manage project information, making it easier for students to discover previous capstone projects and for the department to maintain an organized record of capstone work.
+## Install and run
 
-## Run locally
+Requires Node.js 22.5 or later.
 
-```sh
+From the repository root in a Windows VS Code PowerShell terminal:
+
+```powershell
 npm install
+Copy-Item .env.example .env
+notepad .env
+```
+
+In `.env`, replace `replace-with-a-local-demo-password` with a local password. The example username is `demo.faculty`. Save the file, then start the app:
+
+```powershell
 npm start
 ```
 
-The application runs at `http://localhost:3000`. Project data is stored persistently in `data/semo-capstone-tracker.db`.
+Open `http://localhost:3000`. `.env` is read at startup and should not be committed.
 
-### Search projects
+## Tests
 
-The homepage searches public projects by keyword, semester, faculty advisor, and
-technology. Filters can be used without a keyword. Faculty users who are signed
-in can also find confidential and archived projects. Select a result title to
-open its details.
-
-### Demonstration faculty account
-
-Create a local `.env` file or set environment variables before starting the server:
-
-```dotenv
-DEMO_FACULTY_USERNAME=demo.faculty
-DEMO_FACULTY_PASSWORD=replace-with-a-local-demo-password
-DEMO_FACULTY_NAME=Faculty Coordinator
-```
-
-Do not commit `.env` or real passwords. The variables are read only at server startup.
+Run `npm test -- --runInBand`. The current Jest suite has **60 passing tests**, including the Slice 2 search performance test.
