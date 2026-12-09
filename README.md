@@ -17,6 +17,13 @@ npm start
 
 The application runs at `http://localhost:3000`. Project data is stored persistently in `data/semo-capstone-tracker.db`.
 
+### Search projects
+
+The homepage searches public projects by keyword, semester, faculty advisor, and
+technology. Filters can be used without a keyword. Faculty users who are signed
+in can also find confidential and archived projects. Select a result title to
+open its details.
+
 ### Demonstration faculty account
 
 Create a local `.env` file or set environment variables before starting the server:

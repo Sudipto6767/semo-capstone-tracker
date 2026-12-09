@@ -107,7 +107,10 @@ class RecordManager {
       session.role === "faculty";
 
     const project = this.projectRepository.getProjectById(id);
-    if (!project || project.archived || (!isFaculty && project.confidential)) {
+    if (
+      !project ||
+      (!isFaculty && (project.archived || project.confidential))
+    ) {
       return null;
     }
 

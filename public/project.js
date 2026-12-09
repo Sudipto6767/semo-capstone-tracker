@@ -1,6 +1,19 @@
 const details = document.querySelector("#project-details");
 const success = document.querySelector("#success-message");
 const projectId = new URLSearchParams(window.location.search).get("id");
+const addProjectLink = document.querySelector("#add-project-link");
+const signinLink = document.querySelector("#signin-link");
+const signoutButton = document.querySelector("#signout-button");
+
+async function updateNavigation() {
+  const response = await fetch("/api/session");
+  if (!response.ok) throw new Error("Could not check the current session.");
+  const session = await response.json();
+  const isFaculty = session.authenticated && session.role === "faculty";
+  addProjectLink.hidden = !isFaculty;
+  signinLink.hidden = isFaculty;
+  signoutButton.hidden = !isFaculty;
+}
 
 async function loadProject() {
   if (new URLSearchParams(window.location.search).has("saved")) {
@@ -39,9 +52,10 @@ async function loadProject() {
   }
 }
 
-document.querySelector("#signout-button").addEventListener("click", async () => {
+signoutButton.addEventListener("click", async () => {
   await fetch("/api/signout", { method: "POST" });
   window.location.href = "/signin.html";
 });
 
+updateNavigation();
 loadProject();

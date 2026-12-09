@@ -4,15 +4,53 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>SEMO Capstone Project Tracker</title>
+    <link rel="stylesheet" href="/styles.css">
   </head>
   <body>
-    <main>
-      <h1>SEMO Capstone Project Tracker</h1>
-      <p>The server is running.</p>
-      <nav>
-        <a href="/signin.html">Faculty Sign-in</a>
-        <a href="/add-project.html">Add Project</a>
+    <header class="site-header">
+      <a class="brand" href="/">SEMO Capstone Tracker</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/" aria-current="page">Home</a>
+        <a id="add-project-link" href="/add-project.html" hidden>Add Project</a>
+        <a id="signin-link" href="/signin.html">Faculty Sign-in</a>
+        <button id="signout-button" class="button-link" type="button" hidden>
+          Sign out
+        </button>
       </nav>
+    </header>
+    <main class="container">
+      <h1>Search Capstone Projects</h1>
+      <form id="search-form" class="card search-form">
+        <div class="search-fields">
+          <div>
+            <label for="keyword">Keyword</label>
+            <input id="keyword" name="keyword" type="search">
+          </div>
+          <div>
+            <label for="semester">Semester</label>
+            <select id="semester" name="semester">
+              <option value="">All semesters</option>
+            </select>
+          </div>
+          <div>
+            <label for="facultyAdvisor">Faculty advisor</label>
+            <input id="facultyAdvisor" name="facultyAdvisor">
+          </div>
+          <div>
+            <label for="technology">Technology</label>
+            <input id="technology" name="technology">
+          </div>
+        </div>
+        <button type="submit">Search projects</button>
+      </form>
+      <p id="search-message" class="message" role="status" aria-live="polite"></p>
+      <section
+        id="search-results"
+        class="search-results"
+        aria-label="Project search results"
+        aria-live="polite"
+      ></section>
     </main>
+    <script src="/search.js"></script>
   </body>
 </html>

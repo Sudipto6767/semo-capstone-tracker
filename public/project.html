@@ -9,7 +9,14 @@
   <body>
     <header class="site-header">
       <a class="brand" href="/">SEMO Capstone Tracker</a>
-      <button id="signout-button" class="button-link" type="button">Sign out</button>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a id="add-project-link" href="/add-project.html" hidden>Add Project</a>
+        <a id="signin-link" href="/signin.html">Faculty Sign-in</a>
+        <button id="signout-button" class="button-link" type="button" hidden>
+          Sign out
+        </button>
+      </nav>
     </header>
     <main class="container">
       <p id="success-message" class="message success" role="status"></p>

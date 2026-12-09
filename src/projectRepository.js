@@ -113,6 +113,55 @@ class ProjectRepository {
     return rows.map((row) => this.mapRow(row));
   }
 
+  searchProjects(filters, includeRestricted) {
+    const conditions = [];
+    const parameters = {};
+
+    if (!includeRestricted) {
+      conditions.push("archived = 0", "confidential = 0");
+    }
+
+    const addSubstringFilter = (column, parameter, value) => {
+      if (!value) return;
+      const escapedValue = value.replace(/[\\%_]/g, (character) => `\\${character}`);
+      parameters[parameter] = `%${escapedValue}%`;
+      conditions.push(`${column} LIKE :${parameter} ESCAPE '\\'`);
+    };
+
+    if (filters.keyword) {
+      const escapedKeyword = filters.keyword.replace(
+        /[\\%_]/g,
+        (character) => `\\${character}`
+      );
+      parameters.keyword = `%${escapedKeyword}%`;
+      conditions.push(`(
+        title LIKE :keyword ESCAPE '\\'
+        OR abstract LIKE :keyword ESCAPE '\\'
+        OR technologies LIKE :keyword ESCAPE '\\'
+      )`);
+    }
+
+    addSubstringFilter("semester", "semester", filters.semester);
+    addSubstringFilter(
+      "faculty_advisor",
+      "facultyAdvisor",
+      filters.facultyAdvisor
+    );
+    addSubstringFilter("technologies", "technology", filters.technology);
+
+    const whereClause =
+      conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+    const rows = this.database
+      .prepare(`
+        SELECT * FROM projects
+        ${whereClause}
+        ORDER BY added_on DESC, id ASC
+      `)
+      .all(parameters);
+
+    return rows.map((row) => this.mapRow(row));
+  }
+
   findDuplicate(project) {
     return this.listProjectsBySemester(project.semester).some(
       (existing) =>

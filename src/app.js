@@ -3,6 +3,7 @@ const path = require("path");
 const crypto = require("crypto");
 
 const RecordManager = require("./recordManager");
+const SearchService = require("./searchService");
 const { SessionManager, canManageRecords } = require("./sessionManager");
 
 function parseCookies(header) {
@@ -27,6 +28,7 @@ function constantTimeEqual(left, right) {
 function createApp(projectRepository, sessionManager = new SessionManager()) {
   const app = express();
   const recordManager = new RecordManager(projectRepository, sessionManager);
+  const searchService = new SearchService(projectRepository, sessionManager);
   const cookieName = "semo_session";
 
   app.use(express.json());
@@ -112,6 +114,28 @@ function createApp(projectRepository, sessionManager = new SessionManager()) {
     res.json({ semesters: recordManager.getSemesters() });
   });
 
+  app.get("/api/projects", (req, res) => {
+    const filters = {};
+    for (const field of [
+      "keyword",
+      "semester",
+      "facultyAdvisor",
+      "technology",
+    ]) {
+      const value = req.query[field];
+      if (value !== undefined && typeof value !== "string") {
+        return res.status(400).json({
+          error: `The ${field} filter must be a single value.`,
+        });
+      }
+      filters[field] = value || "";
+    }
+
+    res.json({
+      projects: searchService.search(req.sessionId, filters),
+    });
+  });
+
   app.post("/api/projects", (req, res) => {
     const result = recordManager.saveProject(
       req.sessionId,
@@ -174,6 +198,7 @@ function createApp(projectRepository, sessionManager = new SessionManager()) {
   app.locals.projectRepository = projectRepository;
   app.locals.sessionManager = sessionManager;
   app.locals.recordManager = recordManager;
+  app.locals.searchService = searchService;
   return app;
 }
 
