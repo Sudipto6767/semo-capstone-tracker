@@ -1,2 +1,7 @@
 node_modules/
 coverage/
+data/*.db
+data/*.db-shm
+data/*.db-wal
+.env
+.env.*
