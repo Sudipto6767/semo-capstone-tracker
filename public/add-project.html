@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add Project | SEMO Capstone Tracker</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">SEMO Capstone Tracker</a>
+      <button id="signout-button" class="button-link" type="button">Sign out</button>
+    </header>
+    <main class="container">
+      <h1>Add a Capstone Project</h1>
+      <p id="form-message" class="message" role="alert"></p>
+
+      <form id="project-form" class="card">
+        <label for="title">Title *</label>
+        <input id="title" name="title" aria-required="true">
+
+        <label for="semester">Semester *</label>
+        <select id="semester" name="semester" aria-required="true">
+          <option value="">Select a semester</option>
+        </select>
+
+        <label for="teamMembers">Team member names * (one per line)</label>
+        <textarea id="teamMembers" name="teamMembers" rows="4" aria-required="true"></textarea>
+
+        <label for="facultyAdvisor">Faculty advisor *</label>
+        <input id="facultyAdvisor" name="facultyAdvisor" aria-required="true">
+
+        <label for="abstract">Abstract *</label>
+        <textarea id="abstract" name="abstract" rows="6" aria-required="true"></textarea>
+
+        <label for="technologies">Technologies * (comma-separated)</label>
+        <input id="technologies" name="technologies" aria-required="true">
+
+        <label for="repoLink">Repository link</label>
+        <input id="repoLink" name="repoLink" type="url" placeholder="https://example.com/project">
+
+        <label class="checkbox-row">
+          <input id="confidential" name="confidential" type="checkbox">
+          Confidential
+        </label>
+
+        <button type="submit">Save project</button>
+      </form>
+    </main>
+
+    <dialog id="duplicate-dialog">
+      <h2>Possible duplicate</h2>
+      <p id="duplicate-message"></p>
+      <div class="dialog-actions">
+        <button id="duplicate-cancel" type="button">Cancel</button>
+        <button id="duplicate-save" type="button" class="primary">Save anyway</button>
+      </div>
+    </dialog>
+
+    <script src="/add-project.js"></script>
+  </body>
+</html>

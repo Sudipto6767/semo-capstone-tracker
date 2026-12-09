@@ -4,6 +4,7 @@
 // Pure functions: the current time is passed in, so tests don't depend on the clock.
 
 const TIMEOUT_MS = 30 * 60 * 1000; // 1,800,000 ms = 30 minutes
+const crypto = require("crypto");
 
 // R4: expired when 30 minutes or more have passed since the last request.
 // Exactly 30:00 counts as expired.
@@ -25,4 +26,47 @@ function canManageRecords(session, nowMs) {
   return true; // B4: active faculty session
 }
 
-module.exports = { TIMEOUT_MS, isSessionExpired, canManageRecords };
+class SessionManager {
+  constructor() {
+    this.sessions = new Map();
+  }
+
+  createSession({ role, name }) {
+    const sessionId = crypto.randomUUID();
+    this.sessions.set(sessionId, {
+      role,
+      name,
+      lastRequestMs: Date.now(),
+    });
+    return sessionId;
+  }
+
+  getSession(sessionId) {
+    if (!sessionId) return null;
+    return this.sessions.get(sessionId) || null;
+  }
+
+  refreshSession(sessionId, nowMs = Date.now()) {
+    const session = this.getSession(sessionId);
+    if (!session) return null;
+
+    if (isSessionExpired(session.lastRequestMs, nowMs)) {
+      this.sessions.delete(sessionId);
+      return null;
+    }
+
+    session.lastRequestMs = nowMs;
+    return session;
+  }
+
+  destroySession(sessionId) {
+    if (sessionId) this.sessions.delete(sessionId);
+  }
+}
+
+module.exports = {
+  TIMEOUT_MS,
+  isSessionExpired,
+  canManageRecords,
+  SessionManager,
+};

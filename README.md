@@ -16,3 +16,15 @@ npm start
 ```
 
 The application runs at `http://localhost:3000`. Project data is stored persistently in `data/semo-capstone-tracker.db`.
+
+### Demonstration faculty account
+
+Create a local `.env` file or set environment variables before starting the server:
+
+```dotenv
+DEMO_FACULTY_USERNAME=demo.faculty
+DEMO_FACULTY_PASSWORD=replace-with-a-local-demo-password
+DEMO_FACULTY_NAME=Faculty Coordinator
+```
+
+Do not commit `.env` or real passwords. The variables are read only at server startup.

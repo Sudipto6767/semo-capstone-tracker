@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Faculty Sign-in | SEMO Capstone Tracker</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">SEMO Capstone Tracker</a>
+    </header>
+    <main class="container narrow">
+      <h1>Faculty Sign-in</h1>
+      <p id="signin-message" class="message" role="alert"></p>
+      <form id="signin-form" class="card">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+        <button type="submit">Sign in</button>
+      </form>
+    </main>
+    <script src="/signin.js"></script>
+  </body>
+</html>

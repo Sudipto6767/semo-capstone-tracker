@@ -18,6 +18,11 @@ const TERMS = ["Spring", "Summer", "Fall"]; // calendar order within a year
 
 // Splits the team box into one name per line, trims each name, drops blank lines.
 function parseTeamMembers(text) {
+  if (Array.isArray(text)) {
+    return text
+      .map((name) => String(name).trim())
+      .filter((name) => name.length > 0);
+  }
   return String(text ?? "")
     .split(/\r?\n/)
     .map((name) => name.trim())

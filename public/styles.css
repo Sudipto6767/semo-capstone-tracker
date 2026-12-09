@@ -1,0 +1,159 @@
+:root {
+  --semo-red: #b5121b;
+  --semo-dark-red: #7f0d14;
+  --dark-gray: #333333;
+  --light-gray: #f4f4f4;
+  --white: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--dark-gray);
+  background: var(--light-gray);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.site-header {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  color: var(--white);
+  background: var(--semo-red);
+}
+
+.brand {
+  color: var(--white);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.container {
+  width: min(760px, calc(100% - 32px));
+  margin: 32px auto;
+}
+
+.container.narrow {
+  width: min(460px, calc(100% - 32px));
+}
+
+.card {
+  display: grid;
+  gap: 10px;
+  padding: 24px;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+}
+
+input,
+select,
+textarea,
+button {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #bbbbbb;
+  border-radius: 4px;
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  padding: 10px;
+  background: var(--white);
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  margin-top: 8px;
+  border: 0;
+  color: var(--white);
+  background: var(--semo-red);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--semo-dark-red);
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkbox-row input {
+  width: 18px;
+  min-height: 18px;
+  margin: 0;
+}
+
+.button-link {
+  width: auto;
+  min-height: 36px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--white);
+  background: transparent;
+}
+
+.message {
+  min-height: 24px;
+  color: var(--semo-dark-red);
+  font-weight: 700;
+}
+
+.message.success {
+  color: #226622;
+}
+
+dialog {
+  width: min(480px, calc(100% - 32px));
+  border: 0;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 24%);
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.dialog-actions button {
+  flex: 1;
+  background: var(--dark-gray);
+}
+
+.dialog-actions .primary {
+  background: var(--semo-red);
+}
+
+@media (max-width: 600px) {
+  .site-header {
+    padding: 12px 16px;
+  }
+
+  .brand {
+    font-size: 1rem;
+  }
+
+  .container {
+    margin-top: 20px;
+  }
+
+  .dialog-actions {
+    flex-direction: column;
+  }
+}
