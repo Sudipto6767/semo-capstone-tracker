@@ -3,6 +3,7 @@ const semesterSelect = document.querySelector("#semester");
 const message = document.querySelector("#search-message");
 const results = document.querySelector("#search-results");
 const addProjectLink = document.querySelector("#add-project-link");
+const exportLink = document.querySelector("#export-link");
 const signinLink = document.querySelector("#signin-link");
 const signoutButton = document.querySelector("#signout-button");
 const filterNames = ["keyword", "semester", "facultyAdvisor", "technology"];
@@ -49,6 +50,7 @@ async function updateNavigation() {
   const session = await fetchJson("/api/session");
   const isFaculty = session.authenticated && session.role === "faculty";
   addProjectLink.hidden = !isFaculty;
+  exportLink.hidden = !isFaculty;
   signinLink.hidden = isFaculty;
   signoutButton.hidden = !isFaculty;
 }
@@ -133,3 +135,15 @@ readFiltersFromUrl();
 Promise.all([loadSemesters(), updateNavigation()])
   .then(() => searchProjects())
   .catch(showError);
+
+window.addEventListener("pageshow", (event) => {
+  if (!event.persisted) return;
+
+  results.replaceChildren();
+  message.textContent = "";
+  addProjectLink.hidden = true;
+  exportLink.hidden = true;
+  signoutButton.hidden = true;
+  signinLink.hidden = false;
+  Promise.all([updateNavigation(), searchProjects()]).catch(showError);
+});

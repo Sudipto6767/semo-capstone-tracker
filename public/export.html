@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Export CSV | SEMO Capstone Tracker</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">SEMO Capstone Tracker</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a id="add-project-link" href="/add-project.html" hidden>Add Project</a>
+        <a href="/export.html" aria-current="page">Export CSV</a>
+        <a id="signin-link" href="/signin.html">Faculty Sign-in</a>
+        <button id="signout-button" class="button-link" type="button" hidden>
+          Sign out
+        </button>
+      </nav>
+    </header>
+    <main class="container narrow">
+      <h1>Export Projects to CSV</h1>
+      <p id="export-message" class="message" role="alert"></p>
+      <form id="export-form" class="card" hidden>
+        <label for="start-semester">Starting semester</label>
+        <select id="start-semester" name="startSemester" required>
+          <option value="">Select a starting semester</option>
+        </select>
+
+        <label for="end-semester">Ending semester</label>
+        <select id="end-semester" name="endSemester" required>
+          <option value="">Select an ending semester</option>
+        </select>
+
+        <button type="submit">Download CSV</button>
+      </form>
+    </main>
+    <script src="/export.js"></script>
+  </body>
+</html>

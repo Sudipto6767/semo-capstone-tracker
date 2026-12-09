@@ -30,7 +30,9 @@ class ProjectRepository {
         confidential INTEGER NOT NULL DEFAULT 0,
         archived INTEGER NOT NULL DEFAULT 0,
         added_on TEXT NOT NULL,
-        added_by TEXT NOT NULL
+        added_by TEXT NOT NULL,
+        modified_on TEXT,
+        modified_by TEXT
       );
 
       CREATE INDEX IF NOT EXISTS idx_projects_semester
@@ -40,6 +42,17 @@ class ProjectRepository {
       CREATE INDEX IF NOT EXISTS idx_projects_archived
         ON projects(archived);
     `);
+
+    const columns = this.database
+      .prepare("PRAGMA table_info(projects)")
+      .all();
+    const columnNames = new Set(columns.map((column) => column.name));
+    if (!columnNames.has("modified_on")) {
+      this.database.exec("ALTER TABLE projects ADD COLUMN modified_on TEXT");
+    }
+    if (!columnNames.has("modified_by")) {
+      this.database.exec("ALTER TABLE projects ADD COLUMN modified_by TEXT");
+    }
   }
 
   createProject(project) {
@@ -60,15 +73,19 @@ class ProjectRepository {
       archived: project.archived === true,
       addedOn: String(project.addedOn ?? ""),
       addedBy: String(project.addedBy ?? "").trim(),
+      modifiedOn: project.modifiedOn ?? null,
+      modifiedBy: project.modifiedBy ?? null,
     };
 
     this.database.prepare(`
       INSERT INTO projects (
         id, title, semester, team_members, faculty_advisor, abstract,
-        technologies, repo_link, confidential, archived, added_on, added_by
+        technologies, repo_link, confidential, archived, added_on, added_by,
+        modified_on, modified_by
       ) VALUES (
         :id, :title, :semester, :teamMembers, :facultyAdvisor, :abstract,
-        :technologies, :repoLink, :confidential, :archived, :addedOn, :addedBy
+        :technologies, :repoLink, :confidential, :archived, :addedOn, :addedBy,
+        :modifiedOn, :modifiedBy
       )
     `).run({
       id: record.id,
@@ -83,6 +100,8 @@ class ProjectRepository {
       archived: record.archived ? 1 : 0,
       addedOn: record.addedOn,
       addedBy: record.addedBy,
+      modifiedOn: record.modifiedOn,
+      modifiedBy: record.modifiedBy,
     });
 
     return record;
@@ -169,7 +188,7 @@ class ProjectRepository {
     );
   }
 
-  updateProject(id, project) {
+  updateProject(id, project, modification = {}) {
     const existing = this.getProjectById(id);
     if (!existing) return null;
 
@@ -194,10 +213,11 @@ class ProjectRepository {
         project.confidential === undefined
           ? existing.confidential
           : project.confidential === true,
-      archived:
-        project.archived === undefined
-          ? existing.archived
-          : project.archived === true,
+      archived: modification.archived === true ? true : existing.archived,
+      addedOn: existing.addedOn,
+      addedBy: existing.addedBy,
+      modifiedOn: modification.modifiedOn ?? existing.modifiedOn ?? null,
+      modifiedBy: modification.modifiedBy ?? existing.modifiedBy ?? null,
     };
 
     const result = this.database.prepare(`
@@ -212,7 +232,9 @@ class ProjectRepository {
         confidential = :confidential,
         archived = :archived,
         added_on = :addedOn,
-        added_by = :addedBy
+        added_by = :addedBy,
+        modified_on = :modifiedOn,
+        modified_by = :modifiedBy
       WHERE id = :id
     `).run({
       id,
@@ -227,13 +249,18 @@ class ProjectRepository {
       archived: updated.archived ? 1 : 0,
       addedOn: updated.addedOn,
       addedBy: updated.addedBy,
+      modifiedOn: updated.modifiedOn,
+      modifiedBy: updated.modifiedBy,
     });
 
     return result.changes === 1 ? updated : null;
   }
 
-  archiveProject(id) {
-    return this.updateProject(id, { archived: true });
+  archiveProject(id, modification) {
+    return this.updateProject(id, {}, {
+      ...modification,
+      archived: true,
+    });
   }
 
   mapRow(row) {
@@ -250,6 +277,8 @@ class ProjectRepository {
       archived: row.archived === 1,
       addedOn: row.added_on,
       addedBy: row.added_by,
+      modifiedOn: row.modified_on ?? null,
+      modifiedBy: row.modified_by ?? null,
     };
   }
 

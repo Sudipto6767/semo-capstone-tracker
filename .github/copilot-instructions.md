@@ -92,9 +92,34 @@ UI: Search page with keyword, semester, faculty advisor, and technology filters.
 - Filter confidential and archived records on the server, not just in the browser.
 - Direct requests for hidden project details by non-faculty users must return 404 with "Project not available."
 
+## Slice 3: Edit and Archive Projects
+
+REQ-10, REQ-11, REQ-12, NFR-3.
+
+### Acceptance criteria
+
+- **AC-ED1:** Given an active faculty user edits a project, all project form fields are updated; creation metadata is preserved, and the modification date and faculty user's name are recorded.
+- **AC-ED2:** Given an edit has missing required fields or an invalid semester, the server refuses the update and the existing record remains unchanged.
+- **AC-ED3:** Given an edit would match another project's normalized title and semester, a duplicate warning offers Cancel or Save anyway. The current record is excluded from duplicate checks; archived records still count.
+- **AC-ED4:** Given a user without the faculty role or an expired session attempts to edit, the server refuses the action and changes nothing.
+- **AC-AR1:** Given an active faculty user confirms archiving, the project is marked archived rather than deleted, and the modification date and faculty user's name are recorded.
+- **AC-AR2:** Given a user without the faculty role or an expired session attempts to archive, the server refuses the action and changes nothing.
+- **AC-AR3:** Archived projects remain visible in faculty search and details, but are excluded from non-faculty search results and direct detail requests.
+
+## Slice 4: Export Projects to CSV
+
+REQ-12, REQ-13, NFR-3.
+
+### Acceptance criteria
+
+- **AC-EX1:** Given an active faculty user selects a starting and ending semester, the system downloads a CSV with one row per project in the inclusive range and columns for title, semester, faculty advisor, and team-member count. Confidential and archived projects are included.
+- **AC-EX2:** Given a missing, invalid, or chronologically reversed semester range, the server rejects the export and does not return a CSV.
+- **AC-EX3:** Given a non-faculty user or an expired faculty session requests an export, the server denies it; an expired session is checked before activity is refreshed, and the export page directs the user to sign in.
+- **AC-EX4:** CSV fields containing commas, quotation marks, or line breaks are escaped so each project remains one valid CSV row.
+
 ## Development and testing conventions
 
-- Preserve all 26 existing Jest tests.
+- Preserve all existing Jest tests.
 - Name new tests with their acceptance criterion IDs.
 - Mark Arrange, Act, and Assert in tests.
 - Include negative, boundary, and integration tests.

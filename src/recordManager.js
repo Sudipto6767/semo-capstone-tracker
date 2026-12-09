@@ -73,6 +73,72 @@ class RecordManager {
     return { status: "saved", project: saved };
   }
 
+  updateProject(sessionId, id, form, saveAnyway, nowMs = Date.now()) {
+    const session = this.sessionManager.getSession(sessionId);
+    if (!canManageRecords(session, nowMs)) {
+      if (session) this.sessionManager.destroySession(sessionId);
+      return { status: "signin" };
+    }
+
+    const existing = this.projectRepository.getProjectById(id);
+    if (!existing) return { status: "not-found" };
+
+    const project = this.normalizeForm(form || {});
+    const missingFields = findMissingFields(project);
+    if (missingFields.length > 0) {
+      this.sessionManager.refreshSession(sessionId, nowMs);
+      return { status: "missing", missingFields };
+    }
+
+    if (!isValidSemester(project.semester, new Date(nowMs).getFullYear())) {
+      this.sessionManager.refreshSession(sessionId, nowMs);
+      return { status: "invalid-semester" };
+    }
+
+    const otherProjects = this.projectRepository
+      .listProjects()
+      .filter((record) => record.id !== id);
+    const decision = decideSave(
+      project,
+      otherProjects,
+      false,
+      saveAnyway === true
+    );
+    if (decision === "duplicate") {
+      this.sessionManager.refreshSession(sessionId, nowMs);
+      return { status: "duplicate" };
+    }
+
+    const updated = this.projectRepository.updateProject(id, project, {
+      modifiedOn: new Date(nowMs).toISOString().slice(0, 10),
+      modifiedBy: session.name,
+    });
+    if (!updated) return { status: "not-found" };
+
+    this.sessionManager.refreshSession(sessionId, nowMs);
+    return { status: "updated", project: updated };
+  }
+
+  archiveProject(sessionId, id, nowMs = Date.now()) {
+    const session = this.sessionManager.getSession(sessionId);
+    if (!canManageRecords(session, nowMs)) {
+      if (session) this.sessionManager.destroySession(sessionId);
+      return { status: "signin" };
+    }
+
+    const existing = this.projectRepository.getProjectById(id);
+    if (!existing) return { status: "not-found" };
+
+    const archived = this.projectRepository.archiveProject(id, {
+      modifiedOn: new Date(nowMs).toISOString().slice(0, 10),
+      modifiedBy: session.name,
+    });
+    if (!archived) return { status: "not-found" };
+
+    this.sessionManager.refreshSession(sessionId, nowMs);
+    return { status: "archived", project: archived };
+  }
+
   normalizeForm(form) {
     return {
       ...form,

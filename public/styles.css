@@ -160,6 +160,37 @@ button:hover {
   background: transparent;
 }
 
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 16px;
+  border-radius: 4px;
+  color: var(--white);
+  background: var(--semo-red);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--semo-dark-red);
+}
+
+.project-actions {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+#faculty-actions[hidden] {
+  display: none;
+}
+
+#export-form[hidden] {
+  display: none;
+}
+
 .site-nav .button-link {
   color: var(--white);
 }
@@ -218,6 +249,10 @@ dialog {
   }
 
   .dialog-actions {
+    flex-direction: column;
+  }
+
+  .project-actions {
     flex-direction: column;
   }
 

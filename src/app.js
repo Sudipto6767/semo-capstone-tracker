@@ -4,6 +4,7 @@ const crypto = require("crypto");
 
 const RecordManager = require("./recordManager");
 const SearchService = require("./searchService");
+const ReportExporter = require("./reportExporter");
 const { SessionManager, canManageRecords } = require("./sessionManager");
 
 function parseCookies(header) {
@@ -25,10 +26,25 @@ function constantTimeEqual(left, right) {
   return crypto.timingSafeEqual(leftBuffer, rightBuffer);
 }
 
+function formatMissingFields(fields) {
+  const fieldLabels = {
+    title: "Title",
+    semester: "Semester",
+    teamMembers: "Team members",
+    facultyAdvisor: "Faculty advisor",
+    abstract: "Abstract",
+    technologies: "Technologies",
+  };
+  return `Missing: ${fields
+    .map((field) => fieldLabels[field] || field)
+    .join(", ")}`;
+}
+
 function createApp(projectRepository, sessionManager = new SessionManager()) {
   const app = express();
   const recordManager = new RecordManager(projectRepository, sessionManager);
   const searchService = new SearchService(projectRepository, sessionManager);
+  const reportExporter = new ReportExporter(projectRepository, sessionManager);
   const cookieName = "semo_session";
 
   app.use(express.json());
@@ -114,7 +130,32 @@ function createApp(projectRepository, sessionManager = new SessionManager()) {
     res.json({ semesters: recordManager.getSemesters() });
   });
 
+  app.get("/api/export.csv", (req, res) => {
+    res.set("Cache-Control", "no-store");
+    const result = reportExporter.exportCsv(
+      req.sessionId,
+      req.query.startSemester,
+      req.query.endSemester
+    );
+
+    if (result.status === "signin") {
+      return res.status(401).json({
+        error: "Please sign in with the faculty role.",
+      });
+    }
+    if (result.status === "invalid-range") {
+      return res.status(400).json({
+        error: "Select a valid starting and ending semester range.",
+      });
+    }
+
+    res.type("csv");
+    res.attachment("capstone-projects.csv");
+    res.send(result.csv);
+  });
+
   app.get("/api/projects", (req, res) => {
+    res.set("Cache-Control", "no-store");
     const filters = {};
     for (const field of [
       "keyword",
@@ -150,18 +191,7 @@ function createApp(projectRepository, sessionManager = new SessionManager()) {
     }
     if (result.status === "missing") {
       return res.status(400).json({
-        error: `Missing: ${result.missingFields
-          .map((field) =>
-            ({
-              title: "Title",
-              semester: "Semester",
-              teamMembers: "Team members",
-              facultyAdvisor: "Faculty advisor",
-              abstract: "Abstract",
-              technologies: "Technologies",
-            })[field] || field
-          )
-          .join(", ")}`,
+        error: formatMissingFields(result.missingFields),
         missingFields: result.missingFields,
       });
     }
@@ -180,7 +210,68 @@ function createApp(projectRepository, sessionManager = new SessionManager()) {
     });
   });
 
+  app.put("/api/projects/:id", (req, res) => {
+    const form =
+      req.body && typeof req.body === "object" ? req.body : {};
+    const result = recordManager.updateProject(
+      req.sessionId,
+      req.params.id,
+      form,
+      form.saveAnyway === true
+    );
+
+    if (result.status === "signin") {
+      return res.status(401).json({
+        error: "Please sign in with the faculty role.",
+      });
+    }
+    if (result.status === "not-found") {
+      return res.status(404).json({ error: "Project not available." });
+    }
+    if (result.status === "missing") {
+      return res.status(400).json({
+        error: formatMissingFields(result.missingFields),
+        missingFields: result.missingFields,
+      });
+    }
+    if (result.status === "invalid-semester") {
+      return res.status(400).json({ error: "Invalid semester." });
+    }
+    if (result.status === "duplicate") {
+      return res.status(409).json({
+        error: `A project with this title already exists for ${form.semester}.`,
+      });
+    }
+
+    res.json({
+      message: "Project updated",
+      project: result.project,
+    });
+  });
+
+  app.post("/api/projects/:id/archive", (req, res) => {
+    const result = recordManager.archiveProject(
+      req.sessionId,
+      req.params.id
+    );
+
+    if (result.status === "signin") {
+      return res.status(401).json({
+        error: "Please sign in with the faculty role.",
+      });
+    }
+    if (result.status === "not-found") {
+      return res.status(404).json({ error: "Project not available." });
+    }
+
+    res.json({
+      message: "Project archived",
+      project: result.project,
+    });
+  });
+
   app.get("/api/projects/:id", (req, res) => {
+    res.set("Cache-Control", "no-store");
     const project = recordManager.getProject(
       req.sessionId,
       req.params.id
@@ -199,6 +290,7 @@ function createApp(projectRepository, sessionManager = new SessionManager()) {
   app.locals.sessionManager = sessionManager;
   app.locals.recordManager = recordManager;
   app.locals.searchService = searchService;
+  app.locals.reportExporter = reportExporter;
   return app;
 }
 

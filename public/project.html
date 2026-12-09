@@ -12,6 +12,7 @@
       <nav class="site-nav" aria-label="Main navigation">
         <a href="/">Home</a>
         <a id="add-project-link" href="/add-project.html" hidden>Add Project</a>
+        <a id="export-link" href="/export.html" hidden>Export CSV</a>
         <a id="signin-link" href="/signin.html">Faculty Sign-in</a>
         <button id="signout-button" class="button-link" type="button" hidden>
           Sign out
@@ -20,6 +21,11 @@
     </header>
     <main class="container">
       <p id="success-message" class="message success" role="status"></p>
+      <p id="project-message" class="message" role="alert"></p>
+      <div id="faculty-actions" class="project-actions" hidden>
+        <a id="edit-project-link" class="button" href="#">Edit project</a>
+        <button id="archive-project-button" type="button">Archive project</button>
+      </div>
       <article id="project-details" class="card" aria-live="polite"></article>
     </main>
     <script src="/project.js"></script>
